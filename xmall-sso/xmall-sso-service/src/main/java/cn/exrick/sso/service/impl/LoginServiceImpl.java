@@ -11,8 +11,8 @@ import cn.exrick.sso.service.LoginService;
 import com.google.gson.Gson;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.util.DigestUtils;
 
 import java.util.List;
 import java.util.UUID;
@@ -45,8 +45,9 @@ public class LoginServiceImpl implements LoginService {
 			return member;
 		}
 		TbMember tbMember = list.get(0);
-		//md5加密
-		if (!DigestUtils.md5DigestAsHex(password.getBytes()).equals(tbMember.getPassword())) {
+		//BCrypt密码验证
+		BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+		if (!encoder.matches(password, tbMember.getPassword())) {
 			Member member=new Member();
 			member.setState(0);
 			member.setMessage("用户名或密码错误");
