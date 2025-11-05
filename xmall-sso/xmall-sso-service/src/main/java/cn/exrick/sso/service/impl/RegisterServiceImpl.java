@@ -10,8 +10,8 @@ import cn.exrick.manager.pojo.TbMember;
 import cn.exrick.manager.pojo.TbMemberExample;
 import cn.exrick.sso.service.RegisterService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.util.DigestUtils;
 
 
 /**
@@ -47,6 +47,17 @@ public class RegisterServiceImpl implements RegisterService {
 		return true;
 	}
 
+	/**
+	 * 密码强度校验
+	 * @param password
+	 * @return
+	 */
+	private boolean isPasswordStrong(String password) {
+		//密码强度要求：至少8个字符，包含大小写字母、数字和特殊字符
+		String regex = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$";
+		return password.matches(regex);
+	}
+
 	@Override
 	public int register(String userName,String userPwd) {
 
@@ -56,14 +67,19 @@ public class RegisterServiceImpl implements RegisterService {
 		if(userName.isEmpty()||userPwd.isEmpty()){
 			return -1; //用户名密码不能为空
 		}
+		//密码强度校验
+		if(!isPasswordStrong(userPwd)){
+			return -2; //密码强度不足
+		}
 		boolean result = checkData(userName, 1);
 		if (!result) {
 			return 0; //该用户名已被注册
 		}
 
-		//MD5加密
-		String md5Pass = DigestUtils.md5DigestAsHex(userPwd.getBytes());
-		tbMember.setPassword(md5Pass);
+		//BCrypt加密
+		BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+		String encodedPass = encoder.encode(userPwd);
+		tbMember.setPassword(encodedPass);
 		tbMember.setState(1);
 		tbMember.setCreated(new Date());
 		tbMember.setUpdated(new Date());

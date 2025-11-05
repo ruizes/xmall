@@ -12,6 +12,19 @@
 		<constructor-arg name="port" value="6379"/>
 	</bean>
 
+	<!-- Redisson客户端配置 -->
+	<bean id="redissonClient" class="org.redisson.Redisson" factory-method="create">
+		<constructor-arg>
+			<bean class="org.redisson.config.Config">
+				<property name="singleServerConfig">
+					<bean class="org.redisson.config.SingleServerConfig">
+						<property name="address" value="redis://127.0.0.1:6379"/>
+					</bean>
+				</property>
+			</bean>
+		</constructor-arg>
+	</bean>
+
 	<!-- 连接redis集群 -->
 	<!--<bean id="jedisClientCluster" class="cn.exrick.common.jedis.JedisClientCluster">
 		<property name="jedisCluster" ref="jedisCluster"/>
